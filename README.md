@@ -86,8 +86,7 @@ WorkingDirectory=/etc/selfhosted-ng
 ExecStartPre=/usr/bin/mkdir -p /var/run/haproxy
 ExecStartPre=/usr/bin/docker compose -p selfhosted -f Composefile --env-file ./default_override.env build
 ExecStart=/usr/bin/docker compose -p selfhosted -f Composefile --env-file ./default_override.env up --remove-orphans -d
-ExecStopPost=/usr/bin/docker stop --filter 'name=-service$'
-ExecStop=/usr/bin/ldocker compose -p selfhosted -f Composefile --env-file ./default_override.env down -t 120
+ExecStop=/usr/bin/docker compose -p selfhosted -f Composefile --env-file ./default_override.env down -t 120
 
 [Install]
 WantedBy=multi-user.target

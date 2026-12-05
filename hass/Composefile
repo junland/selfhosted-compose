@@ -5,8 +5,8 @@ services:
     hostname: 'hass'
     restart: unless-stopped
     ports:
-      - '1900:1900' # UPnP
-      - '5353:5353' # Avahi
+      - '1900:1900/udp' # UPnP
+      - '5353:5353/udp' # Avahi
     environment:
       TZ: ${SELFHOSTED_TZ}
     volumes:

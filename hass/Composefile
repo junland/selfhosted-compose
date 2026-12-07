@@ -30,30 +30,6 @@ services:
       - "io.containers.autoupdate=registry"
       - "com.infra.service=hass"
   
-  hass_mq:
-    image: 'docker.io/eclipse-mosquitto:openssl'
-    container_name: hass-mq-service
-    hostname: 'hass_mq'
-    restart: unless-stopped
-    depends_on:
-      hass:
-        condition: service_healthy
-    environment:
-      TZ: ${SELFHOSTED_TZ}
-    volumes:
-      - ./conf/mosquitto.conf:/mosquitto/config/mosquitto.conf
-      - ./conf/mosquitto_creds.conf:/mosquitto/config/credentials.conf
-      - 'hass_mq_data:/mosquitto/data'
-    healthcheck:
-      test: mosquitto_sub -h localhost -t '$$SYS/broker/version' -C 1 -W 5
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 30s
-    labels:
-      - "io.containers.autoupdate=registry"
-      - "com.infra.service=hass"
-
 volumes:
   hass_app_data:
     name: 'hass_app_data'
@@ -65,9 +41,5 @@ volumes:
       backup: 'false'
   hass_media_data:
     name: 'hass_media_data'
-    labels:
-      backup: 'true'
-  hass_mq_data:
-    name: 'hass_mq_data'
     labels:
       backup: 'true'

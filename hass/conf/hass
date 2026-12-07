@@ -9,21 +9,11 @@ frontend:
 tts:
   - platform: google_translate
 
+# Automation, script, and scene configuration
 automation: !include automations.yaml
 script: !include scripts.yaml
 scene: !include scenes.yaml
 
-http:
-  server_port: 8123
-  use_x_forwarded_for: true
-  trusted_proxies:
-    - 127.0.0.1
-    - 172.30.33.0/24
-    - 10.89.5.0/24
-    - 10.89.0.0/24
-    - 192.168.1.0/24
-  ip_ban_enabled: false
-  login_attempts_threshold: 5
-
+# Mobile app and media source configuration
 mobile_app: # ha's ios/android app
 media_source: # ha's local media discovery

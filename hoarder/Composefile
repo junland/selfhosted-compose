@@ -48,7 +48,7 @@ services:
       start_period: 10s
 
   meilisearch:
-    image: 'docker.io/getmeili/meilisearch:v1.42'
+    image: 'docker.io/getmeili/meilisearch:v1.57'
     container_name: 'hoarder-search-service'
     hostname: 'meilisearch'
     restart: unless-stopped
@@ -56,6 +56,7 @@ services:
       TZ: ${SELFHOSTED_TZ}
       MEILI_MASTER_KEY: ${SELFHOSTED_HOARDER_MEILI_MASTER_KEY}
       MEILI_NO_ANALYTICS: ${SELFHOSTED_HOARDER_MEILI_NO_ANALYTICS}
+      MEILI_UPGRADE_DB: true
     volumes:
       - hoarder_search_data:/meili_data
     healthcheck:

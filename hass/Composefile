@@ -18,7 +18,6 @@ services:
     devices:
       - '/dev/ttyACM0:/dev/ttyACM0'
       - '/dev/dri:/dev/dri'
-    privileged: true
     command: python -m homeassistant --config /config --log-file /var/log/hass.log
     healthcheck:
       test: curl --fail http://localhost:8123/ || exit 1

@@ -14,7 +14,6 @@ A collection of Docker Compose files for managing self-hosted services. Each ser
 | [jellyfin](jellyfin/) | Media server for streaming movies, TV shows, and music |
 | [jenkins](jenkins/) | CI/CD server with build agent support |
 | [ollama](ollama/) | Local LLM inference engine with GPU acceleration |
-| [tavern](tavern/) | Interactive chat interface for conversational AI |
 
 ## Prerequisites
 
@@ -65,8 +64,7 @@ A collection of Docker Compose files for managing self-hosted services. Each ser
 ├── hoarder/             # Karakeep bookmarking service
 ├── jellyfin/            # Jellyfin media server (includes Containerfile)
 ├── jenkins/             # Jenkins CI/CD with agent images
-├── ollama/              # Ollama LLM inference engine
-└── tavern/              # SillyTavern chat interface
+└── ollama/              # Ollama LLM inference engine
 ```
 
 ## Example Systemd Service File

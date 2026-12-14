@@ -5,5 +5,4 @@ include:
   - hass/Composefile
   - jellyfin/Composefile
   - hoarder/Composefile
-  - tavern/Composefile
   - grafana/Composefile

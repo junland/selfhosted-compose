@@ -13,7 +13,3 @@ tts:
 automation: !include automations.yaml
 script: !include scripts.yaml
 scene: !include scenes.yaml
-
-# Mobile app and media source configuration
-mobile_app: # ha's ios/android app
-media_source: # ha's local media discovery

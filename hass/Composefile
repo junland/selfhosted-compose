@@ -4,21 +4,14 @@ services:
     container_name: hass-app-service
     hostname: 'hass'
     restart: unless-stopped
-    ports:
-      - '1900:1900/udp' # UPnP
-      - '5353:5353/udp' # Avahi
+    network_mode: host
     environment:
       TZ: ${SELFHOSTED_TZ}
     volumes:
       - ./conf/hass:/config/configuration.yaml
       - hass_app_data:/config
-      - hass_media_data:/config/media
-      - hass_log_data:/var/log
+      - hass_media_data:/media
       - /run/dbus:/run/dbus:ro
-    devices:
-      - '/dev/ttyACM0:/dev/ttyACM0'
-      - '/dev/dri:/dev/dri'
-    command: python -m homeassistant --config /config --log-file /var/log/hass.log
     healthcheck:
       test: curl --fail http://localhost:8123/ || exit 1
       interval: 30s
@@ -28,16 +21,12 @@ services:
     labels:
       - "io.containers.autoupdate=registry"
       - "com.infra.service=hass"
-  
+
 volumes:
   hass_app_data:
     name: 'hass_app_data'
     labels:
       backup: 'true'
-  hass_log_data:
-    name: 'hass_log_data'
-    labels:
-      backup: 'false'
   hass_media_data:
     name: 'hass_media_data'
     labels:

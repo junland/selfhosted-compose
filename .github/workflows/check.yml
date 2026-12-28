@@ -29,3 +29,10 @@ jobs:
           openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=test -keyout /tmp/key.pem -out /tmp/cert.pem
           cat /tmp/cert.pem /tmp/key.pem > /tmp/certs/site.pem
           docker compose run --rm --no-deps haproxy -c -f /etc/haproxy/haproxy.cfg -f /etc/haproxy/backend
+
+      - name: Check Home Assistant startup and media storage
+        run: |
+          docker compose run --rm --no-deps --entrypoint touch hass /config/automations.yaml /config/scripts.yaml /config/scenes.yaml
+          trap 'docker compose logs hass' ERR
+          docker compose up -d --wait --wait-timeout 300 hass
+          docker inspect --format '{{range .Mounts}}{{if eq .Destination "/media"}}{{.Name}}{{end}}{{end}}' hass-app-service | grep -Fx hass_media_data

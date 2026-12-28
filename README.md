@@ -16,8 +16,15 @@ A collection of Docker Compose files for managing self-hosted services. Each ser
 
 ## Prerequisites
 
-- Install `docker` or `podman`.
-- Install `docker-compose`.
+- Use a Linux host with Docker or Podman and a Compose provider that supports `include`. The commands below use `docker compose`.
+- Jellyfin and Ollama require NVIDIA GPUs exposed as `nvidia.com/gpu=all` through the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/cdi-support.html).
+- Home Assistant uses host networking for local device discovery. Reserve TCP port 8123 and restrict access to localhost and HAProxy using the host firewall.
+
+## Upgrading an existing installation
+
+Before recreating containers, back up any Home Assistant files in `/media` and any Karakeep data stored outside `/data`. The `hass_media_data` volume now mounts at `/media` instead of `/config/media`. Restore any missing files there. Karakeep now always uses `/data`; migrate any custom `SELFHOSTED_HOARDER_DATA_DIR` contents into `hoarder_app_data` first.
+
+If you use a USB adapter or `/dev/dri` with Home Assistant, add the device mappings below before restarting. Home Assistant now uses the image's default startup command. Read its logs with `docker compose -f Composefile logs hass`.
 
 ## Getting Started
 
@@ -38,13 +45,21 @@ A collection of Docker Compose files for managing self-hosted services. Each ser
 
    See [`default.env`](default.env) for available configuration keys. All variables are prefixed with `SELFHOSTED_` and are organized by service. Compose refuses to start until every key marked `REQUIRED` is set.
 
-3. **Create the files Home Assistant includes (first install only):**
+3. **Optional: configure Home Assistant hardware.** Add only the devices you use under `services.hass` in [hass/Composefile](hass/Composefile). Replace `<adapter-id>` with the name from `ls /dev/serial/by-id/`.
+
+   ```yaml
+   devices:
+     - /dev/serial/by-id/<adapter-id>:/dev/ttyACM0
+     - /dev/dri:/dev/dri
+   ```
+
+4. **Create the files Home Assistant includes (first install only):**
 
    ```sh
    docker compose -f Composefile run --rm --no-deps --entrypoint touch hass /config/automations.yaml /config/scripts.yaml /config/scenes.yaml
    ```
 
-4. **Start all services:**
+5. **Start all services:**
 
    ```sh
    docker compose -f Composefile up -d
@@ -69,15 +84,15 @@ docker exec ollama-app-service ollama pull llava:7b
 
 **Home Assistant:** It rejects requests from HAProxy until you trust the proxy, so the first visit has to bypass it.
 
-1. On the server, get the container's IP address and prefix length:
+1. On your computer, run `ssh -L 8123:127.0.0.1:8123 <server>`, open `http://localhost:8123`, and finish the setup.
+2. On the server, get HAProxy's IP address:
 
    ```sh
-   docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}/{{.IPPrefixLen}}{{end}}' hass-app-service
+   docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' haproxy-web-service
    ```
 
-2. On your computer, run `ssh -L 8123:<container-ip>:8123 <server>`, open `http://localhost:8123`, and finish the setup.
-3. Under **Settings > System > Network > HTTP server**, turn on **Trust X-Forwarded-For** and add the container network's subnet to **Trusted proxies** (for a container at `172.18.0.5/16`, that is `172.18.0.0/16`).
-4. After the restart, confirm the new settings within 5 minutes, or Home Assistant reverts them.
+3. Under **Settings > System > Network > HTTP server**, turn on **Trust X-Forwarded-For** and add HAProxy's IP address to **Trusted proxies**.
+4. After the restart, confirm the new settings within 5 minutes, or Home Assistant reverts them. Update the trusted address if HAProxy's IP changes when you recreate the stack.
 
 ## Directory Structure
 
@@ -96,7 +111,7 @@ docker exec ollama-app-service ollama pull llava:7b
 
 ## Example Systemd Service File
 
-Below is a example of a systemd file if you want to put this as a service:
+Set `WorkingDirectory` to the cloned repository containing your `.env` file. If you already use a custom Compose project name, keep it in both commands.
 
 ```
 [Unit]
@@ -107,10 +122,10 @@ After=docker.service
 [Service]
 Type=oneshot
 RemainAfterExit=true
-WorkingDirectory=/etc/selfhosted-ng
+WorkingDirectory=/etc/selfhosted-compose
 ExecStartPre=/usr/bin/mkdir -p /var/run/haproxy
-ExecStart=/usr/bin/docker compose -p selfhosted -f Composefile --env-file ./default_override.env up --remove-orphans -d
-ExecStop=/usr/bin/docker compose -p selfhosted -f Composefile --env-file ./default_override.env down -t 120
+ExecStart=/usr/bin/docker compose -f Composefile up --remove-orphans -d
+ExecStop=/usr/bin/docker compose -f Composefile down -t 120
 TimeoutStopSec=180
 
 [Install]

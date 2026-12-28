@@ -1,9 +1,6 @@
 services:
   jellyfin:
-    build:
-      context: .
-      dockerfile: Containerfile
-    image: 'localhost/jellyfin:latest'
+    image: 'docker.io/jellyfin/jellyfin:latest'
     container_name: jellyfin-app-service
     hostname: 'jellyfin'
     restart: unless-stopped

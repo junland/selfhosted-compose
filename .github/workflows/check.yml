@@ -1,0 +1,31 @@
+name: Check config
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      COMPOSE_FILE: Composefile
+      COMPOSE_ENV_FILES: default.env
+      SELFHOSTED_HAPROXY_EXTERNAL_CERTS_DIR: /tmp/certs
+      SELFHOSTED_HOARDER_NEXTAUTH_SECRET: test
+      SELFHOSTED_HOARDER_MEILI_MASTER_KEY: test
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check Compose files
+        run: docker compose config -q
+
+      - name: Check HAProxy config
+        run: |
+          mkdir /tmp/certs
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=test -keyout /tmp/key.pem -out /tmp/cert.pem
+          cat /tmp/cert.pem /tmp/key.pem > /tmp/certs/site.pem
+          docker compose run --rm --no-deps haproxy -c -f /etc/haproxy/haproxy.cfg -f /etc/haproxy/backend

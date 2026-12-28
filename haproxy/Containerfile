@@ -1,9 +1,0 @@
-FROM docker.io/haproxytech/haproxy:alpine-3.4
-
-USER root
-
-RUN mkdir -p /run/haproxy /etc/ssl/certs /etc/ssl/certs/external /var/lib/haproxy/certs
-
-RUN chown -R haproxy:haproxy /run/haproxy
-
-RUN haproxy -vv

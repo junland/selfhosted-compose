@@ -14,12 +14,10 @@ services:
       - hass_app_data:/config
       - hass_media_data:/config/media
       - hass_log_data:/var/log
-      - hass_log_data:/var/log
       - /run/dbus:/run/dbus:ro
     devices:
       - '/dev/ttyACM0:/dev/ttyACM0'
       - '/dev/dri:/dev/dri'
-    command: python -m homeassistant --config /config --log-file /var/log/hass.log
     command: python -m homeassistant --config /config --log-file /var/log/hass.log
     healthcheck:
       test: curl --fail http://localhost:8123/ || exit 1
@@ -36,10 +34,6 @@ volumes:
     name: 'hass_app_data'
     labels:
       backup: 'true'
-  hass_log_data:
-    name: 'hass_log_data'
-    labels:
-      backup: 'false'
   hass_log_data:
     name: 'hass_log_data'
     labels:
